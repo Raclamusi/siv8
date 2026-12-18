@@ -21,7 +21,7 @@ namespace s3d
 {
 	class VertexShader;
 	class PixelShader;
-	class ShaderGroup;
+	class PlatformShaderDesc;
 	class MSL;
 	class ESSL;
 
@@ -31,7 +31,7 @@ namespace s3d
 	//
 	////////////////////////////////////////////////////////////////
 
-	/// @brief HLSL シェーダ
+	/// @brief HLSL シェーダの作成情報
 	class HLSL
 	{
 	public:
@@ -91,8 +91,11 @@ namespace s3d
 		//
 		////////////////////////////////////////////////////////////////
 
+		/// @brief MSL の設定と組み合わせます。
+		/// @param msl macOS 用の設定
+		/// @return プラットフォーム別のシェーダ作成情報
 		[[nodiscard]]
-		ShaderGroup operator |(const MSL& msl) const;
+		PlatformShaderDesc operator |(const MSL& msl) const;
 
 		[[nodiscard]]
 		ShaderGroup operator |(const ESSL& essl) const;
