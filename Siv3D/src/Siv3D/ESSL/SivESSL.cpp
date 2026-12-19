@@ -12,7 +12,7 @@
 # include <Siv3D/ESSL.hpp>
 # include <Siv3D/VertexShader.hpp>
 # include <Siv3D/PixelShader.hpp>
-# include <Siv3D/ShaderGroup.hpp>
+# include <Siv3D/PlatformShaderDesc.hpp>
 
 namespace s3d
 {
@@ -31,12 +31,12 @@ namespace s3d
 	//
 	////////////////////////////////////////////////////////////////
 
-	ShaderGroup ESSL::operator |(const HLSL& hlsl) const
+	PlatformShaderDesc ESSL::operator |(const HLSL& hlsl) const
 	{
 		return{ hlsl, none, *this };
 	}
 
-	ShaderGroup ESSL::operator |(const MSL& msl) const
+	PlatformShaderDesc ESSL::operator |(const MSL& msl) const
 	{
 		return{ none, msl, *this };
 	}

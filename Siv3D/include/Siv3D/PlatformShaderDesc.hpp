@@ -14,6 +14,7 @@
 # include "Optional.hpp"
 # include "HLSL.hpp"
 # include "MSL.hpp"
+# include "ESSL.hpp"
 
 namespace s3d
 {
@@ -25,7 +26,7 @@ namespace s3d
 
 	/// @brief プラットフォーム別のシェーダ作成情報
 	/// @remark `hlsl | msl` と `msl | hlsl` のどちらの順でも設定をまとめられます。この時点ではシェーダを作成しません。
-	/// @remark `VertexShader` または `PixelShader` に変換するたびに、Windows では HLSL、macOS では MSL の設定からシェーダを作成します。
+	/// @remark `VertexShader` または `PixelShader` に変換するたびに、Windows では HLSL、macOS では MSL、Web では ESSL の設定からシェーダを作成します。
 	/// 毎フレーム使う場合は、描画ループの前に変換し、結果を再利用します。
 	class PlatformShaderDesc
 	{
@@ -37,15 +38,16 @@ namespace s3d
 		//
 		////////////////////////////////////////////////////////////////
 
-		/// @brief HLSL と MSL の両方を未設定で初期化します。
+		/// @brief HLSL と MSL と ESSL のすべてを未設定で初期化します。
 		[[nodiscard]]
 		PlatformShaderDesc() = default;
 
 		/// @brief プラットフォームごとの設定を保持します。
 		/// @param hlsl Windows 用の設定。Windows で変換しない場合は `none` を指定できます。
 		/// @param msl macOS 用の設定。macOS で変換しない場合は `none` を指定できます。
+		/// @param essl Web 用の設定。Web で変換しない場合は `none` を指定できます。
 		[[nodiscard]]
-		PlatformShaderDesc(const Optional<HLSL>& hlsl, const Optional<MSL>& msl);
+		PlatformShaderDesc(const Optional<HLSL>& hlsl, const Optional<MSL>& msl, const Optional<ESSL>& essl = none);
 
 		////////////////////////////////////////////////////////////////
 		//
@@ -71,10 +73,27 @@ namespace s3d
 		[[nodiscard]]
 		operator PixelShader() const;
 
+		////////////////////////////////////////////////////////////////
+		//
+		//	operator |
+		//
+		////////////////////////////////////////////////////////////////
+
+		[[nodiscard]]
+		PlatformShaderDesc operator |(const HLSL& hlsl) const;
+
+		[[nodiscard]]
+		PlatformShaderDesc operator |(const MSL& msl) const;
+
+		[[nodiscard]]
+		PlatformShaderDesc operator |(const ESSL& essl) const;
+
 	private:
 
 		Optional<HLSL> m_hlsl;
 
 		Optional<MSL>  m_msl;
+
+		Optional<ESSL> m_essl;
 	};
 }

@@ -77,19 +77,25 @@ vec2 Pattern_UVTransform(const vec2 drawingPosition)
 	return s3d_transformPoint2D(drawingPosition, g_patternUVTransform);
 }
 
+float Pattern_DotCoverage(const vec2 patternUV, const vec2 repeat, const float radius)
+{
+	// Equal distances on a symmetric 2x2 quad can have zero derivatives.
+	// Use the UV Jacobian's norm to keep this circular filter invariant under rotation.
+	vec2 dx = dFdx(patternUV);
+	vec2 dy = dFdy(patternUV);
+	float inv = inversesqrt(dot(dx, dx) + dot(dy, dy));
+	return (smoothstep(-1.0, 1.0, (radius - length(repeat)) * inv) * clamp((radius * inv), 0.0, 1.0));
+}
+
 void main()
 {
 	vec2 drawingPosition = UV;
 	vec2 patternUV = Pattern_UVTransform(drawingPosition);
 	vec2 repeat = (2.0 * fract(patternUV) - 1.0);
-	float value = length(repeat);
-	float fw = (length(vec2(dFdx(value), dFdy(value))) * 0.70710678118);
-
 	float normalizedRadius = g_patternUVTransform[1].z;
-	float c = smoothstep((normalizedRadius - fw), (normalizedRadius + fw), value);
-
+	float coverage = Pattern_DotCoverage(patternUV, repeat, normalizedRadius);
 	vec4 primary = ColorPMA;
 	vec4 background = Pattern_BackgroundColorPMA();
 
-	FragColor = s3d_applyColorAdd(mix(primary, background, c), g_colorAdd);
+	FragColor = s3d_applyColorAdd(mix(background, primary, coverage), g_colorAdd);
 }

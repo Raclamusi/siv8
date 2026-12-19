@@ -76,17 +76,17 @@ namespace s3d
 	//
 	////////////////////////////////////////////////////////////////
 
-	ShaderGroup ShaderGroup::operator |(const HLSL& hlsl) const
+	PlatformShaderDesc PlatformShaderDesc::operator |(const HLSL& hlsl) const
 	{
 		return{ hlsl, m_msl, m_essl };
 	}
 
-	ShaderGroup ShaderGroup::operator |(const MSL& msl) const
+	PlatformShaderDesc PlatformShaderDesc::operator |(const MSL& msl) const
 	{
 		return{ m_hlsl, msl, m_essl };
 	}
 
-	ShaderGroup ShaderGroup::operator |(const ESSL& essl) const
+	PlatformShaderDesc PlatformShaderDesc::operator |(const ESSL& essl) const
 	{
 		return{ m_hlsl, m_msl, essl };
 	}

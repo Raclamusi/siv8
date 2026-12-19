@@ -75,6 +75,9 @@ namespace s3d
 		bool captureScreenshot() override;
 
 		[[nodiscard]]
+		bool captureScreenshot(Image& destination) override;
+
+		[[nodiscard]]
 		const Image& getScreenCapture() const override;
 
 		[[nodiscard]]

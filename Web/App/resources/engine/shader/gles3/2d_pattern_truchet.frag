@@ -94,6 +94,8 @@ uint Pattern_TruchetHash(const vec2 cell, const uint seed)
 	// Hash exact IEEE-754 bits of half-integer cell centers. This avoids signed
 	// float-to-int conversion limits and gives +0/-0 the same key at the origin.
 	uvec2 key = floatBitsToUint(cell + 0.5);
+	// Keep the two sign bits from canceling in the XOR across the origin.
+	key.y ^= (key.y >> 31u);
 	uint h = ((key.x * 0x9E3779B9u) ^ (key.y * 0x85EBCA6Bu) ^ seed);
 	h ^= (h >> 16);
 	h *= 0x7FEB352Du;
@@ -101,6 +103,16 @@ uint Pattern_TruchetHash(const vec2 cell, const uint seed)
 	h *= 0x846CA68Bu;
 	h ^= (h >> 16);
 	return h;
+}
+
+float Pattern_BandCoverage(const float width, const float distance2, const float footprint)
+{
+	float inv = (1.0 / min(footprint, 1.0));
+	float ramp = (0.5 + 0.5 * (width - distance2) * inv);
+	// A pixel can contain at most one band's width and at most one gap's width.
+	float lower = clamp((1.0 - (1.0 - width) * inv), 0.0, 1.0);
+	float upper = clamp((width * inv), 0.0, 1.0);
+	return min(upper, max(lower, ramp));
 }
 
 void main()
@@ -129,8 +141,7 @@ void main()
 		dot(oppositeCornerOffset, oppositeCornerOffset))) - 0.5);
 	// Differentiate the continuous coordinates, not tile-dependent arc distances.
 	float fw = length(fwidth(patternUV));
-	float width = (normalizedThickness * (1.0 + 2.0 * fw) - fw);
-	float coverage = (1.0 - smoothstep(width - fw, width + fw, 2.0 * distance));
+	float coverage = Pattern_BandCoverage(normalizedThickness, 2.0 * distance, fw);
 	vec4 primary = ColorPMA;
 	vec4 background = Pattern_BackgroundColorPMA();
 

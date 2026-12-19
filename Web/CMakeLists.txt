@@ -63,6 +63,7 @@ set(SIV3D_EXE_LINKER_FLAGS
 
 file(GLOB_RECURSE SIV3D_INTERNAL_SOURCES CONFIGURE_DEPENDS
     "${SIV3D_DIR}/src/Siv3D/*.cpp"
+    "${SIV3D_DIR}/src/Siv3D/Physics2D/P2Box2D.c"
     "${SIV3D_DIR}/src/Siv3D-Platform/Web/Siv3D/*.cpp"
     "${SIV3D_DIR}/src/Siv3D-Platform/macOS_Linux/Siv3D/*.cpp"
 )
@@ -71,10 +72,13 @@ set(SIV3D_SKIA_DIR "${SIV3D_DIR}/src/ThirdParty/skia")
 file(GLOB_RECURSE SIV3D_THIRDPARTY_SOURCES CONFIGURE_DEPENDS
     "${SIV3D_DIR}/src/ThirdParty/absl/*.cc"
     "${SIV3D_DIR}/src/ThirdParty/bc7enc_rdo/*.cpp"
+    "${SIV3D_DIR}/src/ThirdParty/bc7f/*.cpp"
+    "${SIV3D_DIR}/src/ThirdParty/box2d/src/*.c"
     "${SIV3D_DIR}/src/ThirdParty/double-conversion/*.cc"
     "${SIV3D_DIR}/src/ThirdParty/easyexif/*.cpp"
     "${SIV3D_DIR}/src/ThirdParty/fmt/*.cc"
     "${SIV3D_DIR}/src/ThirdParty/lunasvg/*.cpp"
+    "${SIV3D_DIR}/src/ThirdParty/MikkTSpace/*.c"
     "${SIV3D_DIR}/src/ThirdParty/miniaudio/*.c"
     "${SIV3D_DIR}/src/ThirdParty/msdfgen/*.cpp"
     "${SIV3D_DIR}/src/ThirdParty/muparser/*.cpp"
@@ -165,6 +169,23 @@ set_source_files_properties(
 set_source_files_properties(
     "${SIV3D_ONIGURUMA_DIR}/unicode.c" PROPERTIES
     COMPILE_OPTIONS -Wno-missing-field-initializers
+)
+file(GLOB SIV3D_PHYSICS2D_FILES CONFIGURE_DEPENDS "${SIV3D_DIR}/src/Siv3D/Physics2D/*.cpp")
+set_source_files_properties(
+    ${SIV3D_PHYSICS2D_FILES} PROPERTIES
+    INCLUDE_DIRECTORIES "${SIV3D_DIR}/src/ThirdParty/box2d/include"
+    COMPILE_OPTIONS "-ffp-contract=off"
+)
+set_source_files_properties(
+    "${SIV3D_DIR}/src/Siv3D/Physics2D/P2Box2D.c" PROPERTIES
+    INCLUDE_DIRECTORIES "${SIV3D_DIR}/src/ThirdParty/box2d/include;${SIV3D_DIR}/src/ThirdParty/box2d/src"
+    COMPILE_OPTIONS "-ffp-contract=off"
+)
+file(GLOB SIV3D_BOX2D_FILES CONFIGURE_DEPENDS "${SIV3D_DIR}/src/ThirdParty/box2d/src/*.c")
+set_source_files_properties(
+    ${SIV3D_BOX2D_FILES} PROPERTIES
+    INCLUDE_DIRECTORIES "${SIV3D_DIR}/src/ThirdParty/box2d/include"
+    COMPILE_OPTIONS "-ffp-contract=off;-mavx2"
 )
 set(SIV3D_THIRDPARTY_LIBRARIES
     $<BUILD_INTERFACE:

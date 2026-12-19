@@ -274,17 +274,22 @@ namespace s3d
 
 	void GLES3BackBuffer::capture()
 	{
+		capture(m_screenCaptureImage);
+	}
+
+	void GLES3BackBuffer::capture(Image& destination)
+	{
 		const auto sceneSize = getSceneBufferSize();
 
-		if (m_screenCaptureImage.size() != sceneSize)
+		if (destination.size() != sceneSize)
 		{
-			m_screenCaptureImage.resize(sceneSize);
+			destination.resize(sceneSize);
 		}
 
 		resolveScene();
 
 		::glBindFramebuffer(GL_FRAMEBUFFER, m_sceneBuffers.nonMSAA->getFrameBuffer());
-		::glReadPixels(0, 0, sceneSize.x, sceneSize.y, GL_RGBA, GL_UNSIGNED_BYTE, m_screenCaptureImage.data());
+		::glReadPixels(0, 0, sceneSize.x, sceneSize.y, GL_RGBA, GL_UNSIGNED_BYTE, destination.data());
 		::glBindFramebuffer(GL_FRAMEBUFFER, 0);
 	}
 

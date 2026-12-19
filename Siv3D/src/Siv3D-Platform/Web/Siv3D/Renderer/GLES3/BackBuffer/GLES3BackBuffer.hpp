@@ -70,6 +70,8 @@ namespace s3d
 
 		void capture();
 
+		void capture(Image& destination);
+
 		[[nodiscard]]
 		const Image& getScreenCapture() const noexcept;
 

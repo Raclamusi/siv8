@@ -59,6 +59,7 @@ struct MSDFState
 {
 	vec2 invTextureSize;
 	float coverageScale;
+	float texelScale;
 };
 
 MSDFState MSDF_Init(const vec2 uv)
@@ -70,7 +71,9 @@ MSDFState MSDF_Init(const vec2 uv)
 
 	// Combine atlas dimensions and UV derivatives before taking the reciprocal.
 	vec2 screenPixelRange = ((0.5 * MSDF_PixelRange) / (textureSize * fwidth(uv)));
-	state.coverageScale = (screenPixelRange.x + screenPixelRange.y);
+	float range = (screenPixelRange.x + screenPixelRange.y);
+	state.coverageScale = max(1.0, range);
+	state.texelScale = (range / MSDF_PixelRange);
 
 	return state;
 }
@@ -95,9 +98,15 @@ float MSDF_Coverage(const float sampledDistance, const float threshold, const fl
 	return clamp(((sampledDistance - threshold) * coverageScale + 0.5), 0.0, 1.0);
 }
 
-float MSDF_AlphaAt(const vec2 uv, const float threshold, const MSDFState state)
+float MSDF_OutlineCoverage(const float sampledDistance, const float threshold, const float coverageScale)
 {
-	return MSDF_Coverage(MSDF_SampleDistance(uv), threshold, state.coverageScale);
+	// Reserve half a screen pixel for AA at the outer distance limit without dividing by coverageScale.
+	return clamp(min(((sampledDistance - threshold) * coverageScale + 0.5), (sampledDistance * coverageScale)), 0.0, 1.0);
+}
+
+vec4 MSDF_OutlinedColor(const vec4 textPMA, const vec4 outlinePMA, const float textAlpha, const float outlineAlpha)
+{
+	return ((textPMA * textAlpha) + (outlinePMA * clamp((outlineAlpha - textAlpha), 0.0, 1.0)));
 }
 
 //
@@ -112,21 +121,18 @@ void main()
 	MSDFState state = MSDF_Init(UV);
 	float sampledDistance = MSDF_SampleDistance(UV);
 
-	float outlineAlpha = MSDF_Coverage(sampledDistance, outlineThreshold, state.coverageScale);
+	float outlineAlpha = MSDF_OutlineCoverage(sampledDistance, outlineThreshold, state.coverageScale);
 	float textAlpha = MSDF_Coverage(sampledDistance, textThreshold, state.coverageScale);
 
 	vec2 shadowOffsetUV = (shadowOffsetTexels * state.invTextureSize);
-	float shadowAlpha = MSDF_AlphaAt((UV - shadowOffsetUV), outlineThreshold, state);
+	float shadowDistance = MSDF_SampleDistance(UV - shadowOffsetUV);
+	float shadowAlpha = MSDF_OutlineCoverage(shadowDistance, outlineThreshold, state.coverageScale);
 
-	vec4 textPMA = (ColorPMA * textAlpha);
-
-	float outlineCoverage = clamp((outlineAlpha - textAlpha), 0.0, 1.0);
-	vec4 outlinePMA = (g_sdfOutlineColorPMA * outlineCoverage);
-
+	vec4 colorPMA = MSDF_OutlinedColor(ColorPMA, g_sdfOutlineColorPMA, textAlpha, outlineAlpha);
 	float shadowCoverage = clamp((shadowAlpha * (1.0 - outlineAlpha)), 0.0, 1.0);
 	vec4 shadowPMA = (g_sdfShadowColorPMA * shadowCoverage);
 
-	vec4 finalPMA = (textPMA + outlinePMA + shadowPMA);
+	vec4 finalPMA = (colorPMA + shadowPMA);
 
 	FragColor = s3d_applyColorAdd(finalPMA, g_colorAdd);
 }

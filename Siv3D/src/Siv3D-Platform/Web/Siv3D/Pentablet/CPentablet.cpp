@@ -10,7 +10,7 @@
 //-----------------------------------------------
 
 # include "CPentablet.hpp"
-# include <Siv3D/PenCaps.hpp>
+# include <Siv3D/PenCapabilities.hpp>
 # include <Siv3D/PenState.hpp>
 # include <Siv3D/EngineLog.hpp>
 
@@ -143,11 +143,11 @@ namespace s3d
 
 	////////////////////////////////////////////////////////////////
 	//
-	//	getCaps
+	//	getCapabilities
 	//
 	////////////////////////////////////////////////////////////////
 
-	const PenCaps& CPentablet::getCaps()
+	const PenCapabilities& CPentablet::getCapabilities()
 	{
 		if (not m_initialized)
 		{
@@ -155,8 +155,8 @@ namespace s3d
 		}
 
 		// TODO
-		static const PenCaps caps;
-		return caps;
+		static const PenCapabilities capabilities;
+		return capabilities;
 	}
 
 	////////////////////////////////////////////////////////////////

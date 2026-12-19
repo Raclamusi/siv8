@@ -85,12 +85,22 @@ vec2 Pattern_Integral(vec2 v)
 
 float Pattern_CheckersFiltered(const vec2 p, const vec2 axisIntensity)
 {
-	vec2 fw = fwidth(p);
-	float w = max(fw.x, fw.y);
+	// Each axis has its own footprint under nonuniform transforms.
+	vec2 w = fwidth(p);
 	vec2 i = (Pattern_Integral(p + 0.5 * w) - Pattern_Integral(p - 0.5 * w));
 	i *= axisIntensity;
 	i /= w;
 	return (i.x + i.y - 2.0 * i.x * i.y);
+}
+
+float Pattern_BandCoverage(const float width, const float distance2, const float footprint)
+{
+	float inv = (1.0 / min(footprint, 1.0));
+	float ramp = (0.5 + 0.5 * (width - distance2) * inv);
+	// A pixel can contain at most one band's width and at most one gap's width.
+	float lower = clamp((1.0 - (1.0 - width) * inv), 0.0, 1.0);
+	float upper = clamp((width * inv), 0.0, 1.0);
+	return min(upper, max(lower, ramp));
 }
 
 void main()
@@ -102,10 +112,10 @@ void main()
 	vec2 patternUV = Pattern_UVTransform(drawingPosition);
 	vec2 fw = fwidth(patternUV);
 	vec2 value = abs(2.0 * fract(patternUV + 0.5) - 1.0);
-	vec2 width = (normalizedBandWidth * (1.0 + 2.0 * fw) - fw);
-	vec2 clearance = (normalizedClearanceWidth * (1.0 + 2.0 * fw) - fw);
-	vec2 band = (1.0 - smoothstep(width - fw, width + fw, value));
-	vec2 expanded = (1.0 - smoothstep(clearance - fw, clearance + fw, value));
+	vec2 band = vec2(Pattern_BandCoverage(normalizedBandWidth, value.x, fw.x),
+		Pattern_BandCoverage(normalizedBandWidth, value.y, fw.y));
+	vec2 expanded = vec2(Pattern_BandCoverage(normalizedClearanceWidth, value.x, fw.x),
+		Pattern_BandCoverage(normalizedClearanceWidth, value.y, fw.y));
 	// Filter the crossing parity too: at maximum gap, cuts reach cell boundaries.
 	float horizontalOver = Pattern_CheckersFiltered(patternUV + 0.5, vec2(1.0, 1.0));
 	float verticalCut = ((expanded.x - band.x) * band.y);

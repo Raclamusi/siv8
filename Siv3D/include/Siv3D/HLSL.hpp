@@ -97,8 +97,11 @@ namespace s3d
 		[[nodiscard]]
 		PlatformShaderDesc operator |(const MSL& msl) const;
 
+		/// @brief ESSL の設定と組み合わせます。
+		/// @param essl Web 用の設定
+		/// @return プラットフォーム別のシェーダ作成情報
 		[[nodiscard]]
-		ShaderGroup operator |(const ESSL& essl) const;
+		PlatformShaderDesc operator |(const ESSL& essl) const;
 
 		////////////////////////////////////////////////////////////////
 		//

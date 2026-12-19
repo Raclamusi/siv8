@@ -77,22 +77,28 @@ vec2 Pattern_UVTransform(const vec2 drawingPosition)
 	return s3d_transformPoint2D(drawingPosition, g_patternUVTransform);
 }
 
+float Pattern_BandCoverage(const float width, const float distance2, const float footprint)
+{
+	float inv = (1.0 / min(footprint, 1.0));
+	float ramp = (0.5 + 0.5 * (width - distance2) * inv);
+	// A pixel can contain at most one band's width and at most one gap's width.
+	float lower = clamp((1.0 - (1.0 - width) * inv), 0.0, 1.0);
+	float upper = clamp((width * inv), 0.0, 1.0);
+	return min(upper, max(lower, ramp));
+}
+
 void main()
 {
-	vec2 normalizedThickness = g_patternUVTransform[1].zz; // thicknessScale / 2 on both axes
+	float normalizedThickness = g_patternUVTransform[1].z; // thicknessScale / 2 on both axes
 
 	vec2 drawingPosition = UV;
 	vec2 patternUV = Pattern_UVTransform(drawingPosition);
 	vec2 fw = fwidth(patternUV);
-	vec2 repeat = (2.0 * fract(patternUV) - 1.0);
-	vec2 value = abs(repeat);
-
-	vec2 thicknessScale = (normalizedThickness * (1.0 + fw) - fw);
-	vec2 c = smoothstep((thicknessScale - fw), (thicknessScale + fw), value);
-	float c2 = min(c.x, c.y);
-
+	vec2 value = abs(2.0 * fract(patternUV) - 1.0);
+	float coverage = max(Pattern_BandCoverage(normalizedThickness, value.x, fw.x),
+		Pattern_BandCoverage(normalizedThickness, value.y, fw.y));
 	vec4 primary = ColorPMA;
 	vec4 background = Pattern_BackgroundColorPMA();
 
-	FragColor = s3d_applyColorAdd(mix(primary, background, c2), g_colorAdd);
+	FragColor = s3d_applyColorAdd(mix(background, primary, coverage), g_colorAdd);
 }

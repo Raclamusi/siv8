@@ -42,6 +42,7 @@ namespace s3d
 			m_vertexShaders << ESSL{ Resource(U"engine/shader/gles3/fullscreen_triangle.vert") };
 			m_vertexShaders << ESSL{ Resource(U"engine/shader/gles3/2d.vert") };
 			m_vertexShaders << ESSL{ Resource(U"engine/shader/gles3/2d_pattern.vert") };
+			m_vertexShaders << ESSL{ Resource(U"engine/shader/gles3/2d_fitted_round_dot.vert") };
 			m_vertexShaders << ESSL{ Resource(U"engine/shader/gles3/texture_processing.vert") };
 
 			if (not m_vertexShaders.all([](const auto& vs) { return static_cast<bool>(vs); })) // もしロードに失敗したシェーダがあれば
@@ -70,12 +71,19 @@ namespace s3d
 			m_pixelShaders << ESSL{ Resource(U"engine/shader/gles3/msdffont_shadow.frag") };
 			m_pixelShaders << ESSL{ Resource(U"engine/shader/gles3/msdffont_outline_shadow.frag") };
 			m_pixelShaders << ESSL{ Resource(U"engine/shader/gles3/msdffont_glow.frag") };
+			m_pixelShaders << ESSL{ Resource(U"engine/shader/gles3/msdffont_round_outline.frag") };
+			m_pixelShaders << ESSL{ Resource(U"engine/shader/gles3/msdffont_round_outline_shadow.frag") };
+			m_pixelShaders << ESSL{ Resource(U"engine/shader/gles3/msdffont_soft_shadow.frag") };
+			m_pixelShaders << ESSL{ Resource(U"engine/shader/gles3/msdffont_outer_glow.frag") };
 			m_pixelShaders << ESSL{ Resource(U"engine/shader/gles3/msdffont_print.frag") };
 			m_pixelShaders << ESSL{ Resource(U"engine/shader/gles3/2d_pattern_halftone.frag") };
 			m_pixelShaders << ESSL{ Resource(U"engine/shader/gles3/2d_pattern_wave.frag") };
 			m_pixelShaders << ESSL{ Resource(U"engine/shader/gles3/2d_pattern_ripple.frag") };
 			m_pixelShaders << ESSL{ Resource(U"engine/shader/gles3/2d_pattern_weave.frag") };
 			m_pixelShaders << ESSL{ Resource(U"engine/shader/gles3/2d_pattern_truchet.frag") };
+			m_pixelShaders << ESSL{ Resource(U"engine/shader/gles3/2d_pattern_dashed_grid.frag") };
+			m_pixelShaders << ESSL{ Resource(U"engine/shader/gles3/2d_pattern_burst.frag") };
+			m_pixelShaders << ESSL{ Resource(U"engine/shader/gles3/2d_fitted_round_dot.frag") };
 			m_pixelShaders << ESSL{ Resource(U"engine/shader/gles3/texture_processing_resample.frag") };
 			m_pixelShaders << ESSL{ Resource(U"engine/shader/gles3/texture_processing_resample_region.frag") };
 			m_pixelShaders << ESSL{ Resource(U"engine/shader/gles3/texture_processing_downsample.frag") };

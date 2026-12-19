@@ -77,6 +77,16 @@ vec2 Pattern_UVTransform(const vec2 drawingPosition)
 	return s3d_transformPoint2D(drawingPosition, g_patternUVTransform);
 }
 
+float Pattern_BandCoverage(const float width, const float distance2, const float footprint)
+{
+	float inv = (1.0 / min(footprint, 1.0));
+	float ramp = (0.5 + 0.5 * (width - distance2) * inv);
+	// A pixel can contain at most one band's width and at most one gap's width.
+	float lower = clamp((1.0 - (1.0 - width) * inv), 0.0, 1.0);
+	float upper = clamp((width * inv), 0.0, 1.0);
+	return min(upper, max(lower, ramp));
+}
+
 void main()
 {
 	float normalizedThickness = g_patternUVTransform[1].z; // thickness / pitch
@@ -89,10 +99,9 @@ void main()
 	// a 2x2 fragment quad whose four samples have equal distance to the center.
 	float fw = length(fwidth(patternUV));
 	float value = abs(2.0 * fract(ringCoord) - 1.0);
-	float thickness = (normalizedThickness * (1.0 + 2.0 * fw) - fw);
-	float t = smoothstep(thickness - fw, thickness + fw, value);
+	float coverage = Pattern_BandCoverage(normalizedThickness, value, fw);
 	vec4 primary = ColorPMA;
 	vec4 background = Pattern_BackgroundColorPMA();
 
-	FragColor = s3d_applyColorAdd(mix(primary, background, t), g_colorAdd);
+	FragColor = s3d_applyColorAdd(mix(background, primary, coverage), g_colorAdd);
 }

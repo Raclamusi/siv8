@@ -77,6 +77,16 @@ vec2 Pattern_UVTransform(const vec2 drawingPosition)
 	return s3d_transformPoint2D(drawingPosition, g_patternUVTransform);
 }
 
+float Pattern_BandCoverage(const float width, const float distance2, const float footprint)
+{
+	float inv = (1.0 / min(footprint, 1.0));
+	float ramp = (0.5 + 0.5 * (width - distance2) * inv);
+	// A pixel can contain at most one band's width and at most one gap's width.
+	float lower = clamp((1.0 - (1.0 - width) * inv), 0.0, 1.0);
+	float upper = clamp((width * inv), 0.0, 1.0);
+	return min(upper, max(lower, ramp));
+}
+
 void main()
 {
 	float normalizedThickness = g_patternUVTransform[1].z; // thicknessScale / 2
@@ -84,14 +94,10 @@ void main()
 	vec2 drawingPosition = UV;
 	float stripeCoord = Pattern_UVTransform(drawingPosition).x;
 	float fw = fwidth(stripeCoord);
-	float repeat = (2.0 * fract(stripeCoord) - 1.0);
-	float value = abs(repeat);
-
-	float thicknessScale = (normalizedThickness * (1.0 + 2.0 * fw) - fw);
-	float c = smoothstep((thicknessScale - fw), (thicknessScale + fw), value);
-
+	float value = abs(2.0 * fract(stripeCoord) - 1.0);
+	float coverage = Pattern_BandCoverage(normalizedThickness, value, fw);
 	vec4 primary = ColorPMA;
 	vec4 background = Pattern_BackgroundColorPMA();
 
-	FragColor = s3d_applyColorAdd(mix(primary, background, c), g_colorAdd);
+	FragColor = s3d_applyColorAdd(mix(background, primary, coverage), g_colorAdd);
 }

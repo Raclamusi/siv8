@@ -268,6 +268,12 @@ namespace s3d
 		return true;
 	}
 
+	bool CRenderer_GLES3::captureScreenshot(Image& destination)
+	{
+		m_backBuffer.capture();
+		return true;
+	}
+
 	////////////////////////////////////////////////////////////////
 	//
 	//	getScreenCapture

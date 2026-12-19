@@ -40,7 +40,7 @@ namespace s3d
 		return{ *this, msl, none };
 	}
 
-	ShaderGroup HLSL::operator |(const ESSL& essl) const
+	PlatformShaderDesc HLSL::operator |(const ESSL& essl) const
 	{
 		return{ *this, none, essl };
 	}

@@ -59,6 +59,7 @@ struct MSDFState
 {
 	vec2 invTextureSize;
 	float coverageScale;
+	float texelScale;
 };
 
 MSDFState MSDF_Init(const vec2 uv)
@@ -70,7 +71,9 @@ MSDFState MSDF_Init(const vec2 uv)
 
 	// Combine atlas dimensions and UV derivatives before taking the reciprocal.
 	vec2 screenPixelRange = ((0.5 * MSDF_PixelRange) / (textureSize * fwidth(uv)));
-	state.coverageScale = (screenPixelRange.x + screenPixelRange.y);
+	float range = (screenPixelRange.x + screenPixelRange.y);
+	state.coverageScale = max(1.0, range);
+	state.texelScale = (range / MSDF_PixelRange);
 
 	return state;
 }

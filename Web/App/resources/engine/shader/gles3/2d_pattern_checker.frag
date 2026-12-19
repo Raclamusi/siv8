@@ -85,8 +85,8 @@ vec2 Pattern_Integral(vec2 v)
 
 float Pattern_CheckersFiltered(const vec2 p, const vec2 axisIntensity)
 {
-	vec2 fw = fwidth(p);
-	float w = max(fw.x, fw.y);
+	// Each axis has its own footprint under nonuniform transforms.
+	vec2 w = fwidth(p);
 	vec2 i = (Pattern_Integral(p + 0.5 * w) - Pattern_Integral(p - 0.5 * w));
 	i *= axisIntensity;
 	i /= w;

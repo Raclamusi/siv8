@@ -50,64 +50,14 @@ vec4 s3d_applyColorAdd(const vec4 colorPMA, const vec4 colorAdd)
 }
 
 //
-//	MSDF
-//
-const float MSDF_PixelRange = 16.0;
-const float MSDF_TextThreshold = 0.5;
-
-struct MSDFState
-{
-	vec2 invTextureSize;
-	float coverageScale;
-};
-
-MSDFState MSDF_Init(const vec2 uv)
-{
-	vec2 textureSize = vec2(textureSize(Texture0, 0));
-
-	MSDFState state;
-	state.invTextureSize = (1.0 / textureSize);
-
-	// Combine atlas dimensions and UV derivatives before taking the reciprocal.
-	vec2 screenPixelRange = ((0.5 * MSDF_PixelRange) / (textureSize * fwidth(uv)));
-	state.coverageScale = (screenPixelRange.x + screenPixelRange.y);
-
-	return state;
-}
-
-float MSDF_Median(const float r, const float g, const float b)
-{
-	return max(min(r, g), min(max(r, g), b));
-}
-
-float MSDF_Median(const vec3 rgb)
-{
-	return MSDF_Median(rgb.r, rgb.g, rgb.b);
-}
-
-float MSDF_SampleDistance(const vec2 uv)
-{
-	return MSDF_Median(texture(Texture0, uv).rgb);
-}
-
-float MSDF_Coverage(const float sampledDistance, const float threshold, const float coverageScale)
-{
-	return clamp(((sampledDistance - threshold) * coverageScale + 0.5), 0.0, 1.0);
-}
-
-float MSDF_AlphaAt(const vec2 uv, const float threshold, const MSDFState state)
-{
-	return MSDF_Coverage(MSDF_SampleDistance(uv), threshold, state.coverageScale);
-}
-
-//
 //	Functions
 //
 void main()
 {
 	float glowExponent = g_sdfParam.x;
 
-	float glowBase = clamp((texture(Texture0, UV).a * 2.0), 0.0, 1.0);
+	// Keep the original falloff over the outer 8 texels.
+	float glowBase = clamp((texture(Texture0, UV).a * 3.0 - 1.0), 0.0, 1.0);
 	float glowFactor = pow(abs(glowBase), glowExponent);
 
 	vec4 finalPMA = vec4((ColorPMA.rgb * glowFactor), (ColorPMA.a * glowFactor));

@@ -36,7 +36,7 @@ namespace s3d
 
 		const String& getName() override;
 
-		const PenCaps& getCaps() override;
+		const PenCapabilities& getCapabilities() override;
 
 		const PenState& getState() override;
 
