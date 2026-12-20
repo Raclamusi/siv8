@@ -81,5 +81,9 @@ namespace s3d
 
 		[[nodiscard]]
 		const Array<String>& applicableExtensions() const;
+
+	private:
+
+		FilePath m_directory;
 	};
 }
