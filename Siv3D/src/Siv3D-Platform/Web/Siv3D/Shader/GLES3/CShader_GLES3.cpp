@@ -396,7 +396,22 @@ namespace s3d
 
 			if (status == GL_FALSE)
 			{
-				LOG_FAIL("CShader_GLES3::useProgram(): failed to link program");
+				GLint logLength = 0;
+				::glGetProgramiv(program, GL_INFO_LOG_LENGTH, &logLength);
+				if (logLength > 0)
+				{
+					std::string log(logLength + 1, '\0');
+					::glGetProgramInfoLog(program, logLength, nullptr, log.data());
+					while (log.ends_with('\0') || log.ends_with('\n'))
+					{
+						log.pop_back();
+					}
+					LOG_FAIL(fmt::format("CShader_GLES3::useProgram(): failed to link program: {}", log));
+				}
+				else
+				{
+					LOG_FAIL("CShader_GLES3::useProgram(): failed to link program");
+				}
 				::glDeleteProgram(program);
 				return 0;
 			}

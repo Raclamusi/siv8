@@ -32,7 +32,7 @@ struct ProcessingConstants
 //
 layout(std140) uniform VSConstants0 // TextureProcessingConstants
 {
-	ProcessingConstants g_processingConstants;
+	ProcessingConstants g_vsProcessingConstants;
 };
 
 void main()
@@ -46,6 +46,6 @@ void main()
 	vec2 uv = vec2(
 		(gl_VertexID == 2 ? 2.0 : 0.0),
 		(gl_VertexID == 1 ? -1.0 : 1.0));
-	UV = g_processingConstants.sourceUV.xy + uv * g_processingConstants.sourceUV.zw;
-	SecondaryUV = g_processingConstants.secondaryUV.xy + uv * g_processingConstants.secondaryUV.zw;
+	UV = g_vsProcessingConstants.sourceUV.xy + uv * g_vsProcessingConstants.sourceUV.zw;
+	SecondaryUV = g_vsProcessingConstants.secondaryUV.xy + uv * g_vsProcessingConstants.secondaryUV.zw;
 }
