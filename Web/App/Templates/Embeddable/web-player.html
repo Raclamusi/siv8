@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="viewport-fit=cover, width=device-width, user-scalable=no">
+    <title>Siv3D for Web</title>
+    <style>
+body {
+  font-family: arial;
+  overflow: hidden;
+  margin: 0;
+  padding:
+    env(safe-area-inset-top, 0px)
+    env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.emscripten { padding-right: 0; margin-left: auto; margin-right: auto; display: block; }
+div.emscripten { text-align: center; }
+
+#canvas_container {
+  width: 100dvw;
+  height: 100dvh;
+}
+
+canvas.emscripten {
+  border: 0px none;
+  background-color: black;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+
+#overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  align-items: center;
+}
+
+.spinner {
+  height: 30px;
+  width: 30px;
+  margin: 0;
+  margin-top: 20px;
+  margin-left: 20px;
+  display: inline-block;
+  vertical-align: top;
+
+  animation: rotation 0.8s linear infinite;
+
+  border: 5px solid rgb(120, 120, 120);
+  border-top-color: rgb(235, 235, 235);
+
+  border-radius: 100%;
+  /* background-color: rgb(189, 215, 46); */
+}
+
+@keyframes rotation {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+#status {
+  display: inline-block;
+  vertical-align: top;
+  margin-top: 30px;
+  margin-left: 20px;
+  font-weight: bold;
+  color: rgb(235, 235, 235);
+}
+
+#progress {
+  height: 20px;
+  width: 300px;
+  margin-top: 10px;
+}
+    </style>
+  </head>
+  <body>
+    <div id="overlay">
+      <div class="emscripten">
+        <div class="spinner" id="spinner"></div>
+        <div class="emscripten" id="status">Downloading...</div>
+        <div class="emscripten">
+          <progress value="0" max="100" id="progress" hidden></progress>
+        </div>
+      </div>
+    </div>
+
+    <div id="canvas_container">
+      <canvas class="emscripten" id="canvas" oncontextmenu="event.preventDefault()" tabindex=-1></canvas>
+    </div>
+
+    <script type="text/javascript">
+      const overlayElement = document.getElementById('overlay');
+      const statusElement = document.getElementById('status');
+      const progressElement = document.getElementById('progress');
+      const spinnerElement = document.getElementById('spinner');
+      const canvasElement = document.getElementById('canvas');
+
+      // As a default initial behavior, pop up an alert when webgl context is lost. To make your
+      // application robust, you may want to override this behavior before shipping!
+      // See http://www.khronos.org/registry/webgl/specs/latest/1.0/#5.15.2
+      canvasElement.addEventListener('webglcontextlost', (e) => {
+        alert('WebGL context lost. You will need to reload the page.');
+        e.preventDefault();
+      }, false);
+
+      const setStatus = (text) => {
+        if (!setStatus.last) setStatus.last = { time: Date.now(), text: '' };
+        if (text === setStatus.last.text) return;
+        const m = text.match(/([^(]+)\((\d+(\.\d+)?)\/(\d+)\)/);
+        const now = Date.now();
+        // if this is a progress update, skip it if too soon
+        if (m && now - setStatus.last.time < 30) return;
+        setStatus.last.time = now;
+        setStatus.last.text = text;
+        if (m) {
+          text = m[1];
+          progressElement.value = parseInt(m[2])*100;
+          progressElement.max = parseInt(m[4])*100;
+          progressElement.hidden = false;
+          spinnerElement.hidden = false;
+          overlayElement.style.display = null;
+        } else {
+          progressElement.value = null;
+          progressElement.max = null;
+          progressElement.hidden = true;
+          if (!text) {
+            spinnerElement.style.display = 'none';
+            overlayElement.style.display = 'none';
+          }
+        }
+        statusElement.innerHTML = text;
+      };
+
+      var Module = {
+        print(...args) {
+          console.log(...args);
+        },
+        canvas: canvasElement,
+        setStatus: setStatus,
+        totalDependencies: 0,
+        monitorRunDependencies(left) {
+          this.totalDependencies = Math.max(this.totalDependencies, left);
+          setStatus(left ? 'Preparing... (' + (this.totalDependencies-left) + '/' + this.totalDependencies + ')' : 'All downloads complete.');
+        },
+        onRuntimeInitialized() {
+          let previousDevicePixelRatio = 0;
+          const doResize = () => {
+            const canvas = Module['canvas'];
+            const width = canvas.clientWidth * devicePixelRatio;
+            const height = canvas.clientHeight * devicePixelRatio;
+            canvas.width = width;
+            canvas.height = height;
+            GLFW.onCanvasResize(canvas.clientWidth, canvas.clientHeight, width, height);
+            if (devicePixelRatio !== previousDevicePixelRatio) {
+              GLFW.onWindowContentScaleChanged(devicePixelRatio);
+              previousDevicePixelRatio = devicePixelRatio;
+            }
+          };
+          const onResize = () => setTimeout(doResize);
+          onResize();
+          window.addEventListener('resize', onResize);
+        },
+      };
+      setStatus('Downloading...');
+      window.onerror = window.onunhandledrejection = () => {
+        // TODO: do not warn on ok events like simulating an infinite loop or exitStatus
+        setStatus('Exception thrown, see JavaScript console');
+        spinnerElement.style.display = 'none';
+        setStatus = (text) => {
+          if (text) console.error('[post-exception status] ' + text);
+        };
+      };
+    </script>
+    {{{ SCRIPT }}}
+  </body>
+</html>

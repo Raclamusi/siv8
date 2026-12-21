@@ -302,6 +302,7 @@ target_link_options(Siv3DTest PRIVATE
     --emrun
     -g2
     -sASYNCIFY=1
+    "--shell-file=${CMAKE_CURRENT_SOURCE_DIR}/App/Templates/Embeddable/web-player.html"
     # "--preload-file=${CMAKE_CURRENT_SOURCE_DIR}/../Test/data@/data"
     "--preload-file=${CMAKE_CURRENT_SOURCE_DIR}/App/resources@/resources"
     "--preload-file=${CMAKE_CURRENT_SOURCE_DIR}/App/example@/example"
