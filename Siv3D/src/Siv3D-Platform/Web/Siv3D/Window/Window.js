@@ -23,8 +23,8 @@ addToLibrary({
 	siv3dGetWindowBounds: (rectPtr) => {
 		const canvas = Module["canvas"];
 		const rect = canvas.getBoundingClientRect();
-		const x = Math.floor((screenX + rect.left) * devicePixelRatio);
-		const y = Math.floor((screenY + rect.top) * devicePixelRatio);
+		const x = Math.floor(rect.left * devicePixelRatio);
+		const y = Math.floor(rect.top * devicePixelRatio);
 		const w = Math.floor(rect.width * devicePixelRatio);
 		const h = Math.floor(rect.height * devicePixelRatio);
 		{{{ makeSetValue("rectPtr", 0, "x", "i32") }}};

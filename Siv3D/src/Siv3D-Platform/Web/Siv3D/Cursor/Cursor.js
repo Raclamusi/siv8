@@ -7,8 +7,8 @@ addToLibrary({
 		pos: [0, 0],
 		onPointerChange: (event) => {
 			if (event.isPrimary) {
-				siv3dCursor.pos[0] = event.screenX * devicePixelRatio;
-				siv3dCursor.pos[1] = event.screenY * devicePixelRatio;
+				siv3dCursor.pos[0] = event.pageX * devicePixelRatio;
+				siv3dCursor.pos[1] = event.pageY * devicePixelRatio;
 			}
 		},
 		init: () => {
