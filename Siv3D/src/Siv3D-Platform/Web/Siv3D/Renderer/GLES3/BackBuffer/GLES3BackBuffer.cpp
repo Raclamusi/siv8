@@ -172,8 +172,6 @@ namespace s3d
 
 	void GLES3BackBuffer::updateSceneBufferSize()
 	{
-		LOG_TRACE("GLES3BackBuffer::updateSceneBufferSize()");
-
 		auto state = m_sceneState;
 		state.updateWindow(Window::GetState());
 		applySceneState(state, m_sceneBuffers.sampleCount);
