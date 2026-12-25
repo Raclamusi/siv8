@@ -194,9 +194,9 @@ set(SIV3D_THIRDPARTY_LIBRARIES
         "${SIV3D_DIR}/lib/Web/wasm/opencv/libopencv_imgproc.a"
     >
     $<INSTALL_INTERFACE:
-        "${CMAKE_INSTALL_LIBDIR}/Siv3D/libjpeg-turbo/libturbojpeg.a"
-        "${CMAKE_INSTALL_LIBDIR}/Siv3D/opencv/libopencv_core.a"
-        "${CMAKE_INSTALL_LIBDIR}/Siv3D/opencv/libopencv_imgproc.a"
+        "$<INSTALL_PREFIX>/${CMAKE_INSTALL_LIBDIR}/Siv3D/libjpeg-turbo/libturbojpeg.a"
+        "$<INSTALL_PREFIX>/${CMAKE_INSTALL_LIBDIR}/Siv3D/opencv/libopencv_core.a"
+        "$<INSTALL_PREFIX>/${CMAKE_INSTALL_LIBDIR}/Siv3D/opencv/libopencv_imgproc.a"
     >
 )
 file(GLOB_RECURSE SIV3D_JSLIBS CONFIGURE_DEPENDS
@@ -242,7 +242,7 @@ target_include_directories(Siv3D
 target_link_options(Siv3D INTERFACE
     ${SIV3D_EXE_LINKER_FLAGS}
     "$<BUILD_INTERFACE:--js-library=${CMAKE_CURRENT_BINARY_DIR}/libSiv3D.js>"
-    "$<INSTALL_INTERFACE:--js-library=${CMAKE_INSTALL_LIBDIR}/Siv3D/libSiv3D.js>"
+    "$<INSTALL_INTERFACE:--js-library=$<INSTALL_PREFIX>/${CMAKE_INSTALL_LIBDIR}/Siv3D/libSiv3D.js>"
 )
 target_link_libraries(Siv3D INTERFACE
     ${SIV3D_THIRDPARTY_LIBRARIES}
