@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.12)
+cmake_minimum_required(VERSION 3.26)
 
 project(Siv3D_Web
     VERSION 0.8.0
@@ -250,6 +250,83 @@ add_custom_command(
 )
 add_custom_target(Siv3DJSLib DEPENDS libSiv3D.js)
 add_dependencies(Siv3D Siv3DJSLib)
+
+if(NOT EXISTS "${SIV3D_LIBDIR}/libjpeg-turbo/libturbojpeg.a")
+    message(STATUS "[!] libjpeg-turbo not found. It will be built automatically.")
+    set(_libjpeg_turbo_c_flags
+        ${SIV3D_C_CXX_FLAGS}
+        ${SIV3D_PRIVATE_C_CXX_FLAGS}
+    )
+    list(JOIN _libjpeg_turbo_c_flags " " _libjpeg_turbo_c_flags_string)
+    include(ExternalProject)
+    ExternalProject_Add(libjpeg-turbo
+        GIT_REPOSITORY https://github.com/libjpeg-turbo/libjpeg-turbo.git
+        GIT_TAG 3.1.4.1
+        GIT_SHALLOW TRUE
+        UPDATE_DISCONNECTED TRUE
+        CMAKE_ARGS
+            "-DCMAKE_TOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}"  # Forward it from emcmake
+            -DCMAKE_BUILD_TYPE=Release
+            "-DCMAKE_C_FLAGS=${_libjpeg_turbo_c_flags_string}"
+            -DWITH_SIMD=OFF  # No Wasm SIMD support in libjpeg-turbo
+            -DWITH_TOOLS=OFF
+            -DENABLE_SHARED=OFF
+        INSTALL_COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "<BINARY_DIR>/libturbojpeg.a"
+            "${SIV3D_LIBDIR}/libjpeg-turbo/"
+        INSTALL_BYPRODUCTS
+            "${SIV3D_LIBDIR}/libjpeg-turbo/libturbojpeg.a"
+    )
+    add_dependencies(Siv3D libjpeg-turbo)
+endif()
+
+if(NOT EXISTS "${SIV3D_LIBDIR}/opencv/libopencv_core.a" OR
+   NOT EXISTS "${SIV3D_LIBDIR}/opencv/libopencv_imgproc.a")
+    message(STATUS "[!] OpenCV not found. It will be built automatically.")
+    set(_opencv_c_cxx_flags
+        ${SIV3D_C_CXX_FLAGS}
+        ${SIV3D_PRIVATE_C_CXX_FLAGS}
+        -Wno-deprecated-pragma
+        "-Wno-#pragma-messages"
+    )
+    list(JOIN _opencv_c_cxx_flags " " _opencv_c_cxx_flags_string)
+    include(ExternalProject)
+    ExternalProject_Add(opencv
+        GIT_REPOSITORY https://github.com/opencv/opencv.git
+        GIT_TAG 4.10.0
+        GIT_SHALLOW TRUE
+        UPDATE_DISCONNECTED TRUE
+        CMAKE_ARGS
+            "-DCMAKE_TOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}"  # Forward it from emcmake
+            -DCMAKE_BUILD_TYPE=Release
+            "-DCMAKE_C_FLAGS=${_opencv_c_cxx_flags_string}"
+            "-DCMAKE_CXX_FLAGS=${_opencv_c_cxx_flags_string}"
+            -DBUILD_LIST=core,imgproc
+            -DBUILD_opencv_apps=OFF -DBUILD_DOCS=OFF -DBUILD_EXAMPLES=OFF
+            -DBUILD_PACKAGE=OFF -DBUILD_PERF_TESTS=OFF -DBUILD_TESTS=OFF
+            -DBUILD_SHARED_LIBS=OFF -DENABLE_PIC=OFF
+            -DWITH_PTHREADS_PF=OFF
+            -DCPU_BASELINE='' -DCPU_DISPATCH=''  # Use Wasm SIMD instead of SSE/AVX
+            -DCV_TRACE=OFF
+            -DWITH_1394=OFF -DWITH_ADE=OFF -DWITH_FFMPEG=OFF
+            -DWITH_GSTREAMER=OFF -DWITH_GTK=OFF -DWITH_IPP=OFF
+            -DWITH_JASPER=OFF -DWITH_OPENJPEG=OFF -DWITH_JPEG=OFF
+            -DWITH_WEBP=OFF -DWITH_PNG=OFF -DWITH_TIFF=OFF
+            -DWITH_V4L=OFF -DWITH_OPENCL=OFF -DWITH_OPENCLAMDFFT=OFF
+            -DWITH_OPENCLAMDBLAS=OFF -DWITH_VA=OFF -DWITH_VA_INTEL=OFF
+            -DWITH_LAPACK=OFF -DWITH_ITT=OFF -DWITH_PROTOBUF=OFF
+            -DWITH_IMGCODEC_HDR=OFF -DWITH_IMGCODEC_SUNRASTER=OFF -DWITH_IMGCODEC_PXM=OFF
+            -DWITH_IMGCODEC_PFM=OFF -DWITH_OBSENSOR=OFF -DWITH_FLATBUFFERS=OFF
+        INSTALL_COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "<BINARY_DIR>/lib/libopencv_core.a"
+            "<BINARY_DIR>/lib/libopencv_imgproc.a"
+            "${SIV3D_LIBDIR}/opencv/"
+        INSTALL_BYPRODUCTS
+            "${SIV3D_LIBDIR}/opencv/libopencv_core.a"
+            "${SIV3D_LIBDIR}/opencv/libopencv_imgproc.a"
+    )
+    add_dependencies(Siv3D opencv)
+endif()
 
 install(
     TARGETS Siv3D
