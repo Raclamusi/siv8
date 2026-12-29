@@ -208,9 +208,9 @@ add_library(Siv3D STATIC
     ${SIV3D_THIRDPARTY_SOURCES}
 )
 add_library(Siv3D::Siv3D ALIAS Siv3D)
-target_compile_features(Siv3D PUBLIC c_std_17 cxx_std_23)
+target_compile_features(Siv3D PUBLIC cxx_std_23)
 set_target_properties(Siv3D PROPERTIES
-    C_EXTENSIONS OFF
+    C_EXTENSIONS ON
     CXX_EXTENSIONS OFF
     CXX_STANDARD_REQUIRED ON
     DEBUG_POSTFIX "d"
