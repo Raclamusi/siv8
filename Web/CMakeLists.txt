@@ -251,6 +251,20 @@ add_custom_command(
 add_custom_target(Siv3DJSLib DEPENDS libSiv3D.js)
 add_dependencies(Siv3D Siv3DJSLib)
 
+if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../Dependencies/boost_1_88_0/boost/version.hpp")
+    message(STATUS "[!] Boost not found. Downloading...")
+    file(DOWNLOAD
+        https://archives.boost.io/release/1.88.0/source/boost_1_88_0.tar.bz2
+        "${CMAKE_BINARY_DIR}/boost_1_88_0.tar.bz2"
+        EXPECTED_HASH SHA256=46d9d2c06637b219270877c9e16155cbd015b6dc84349af064c088e9b5b12f7b
+    )
+    file(ARCHIVE_EXTRACT
+        INPUT "${CMAKE_BINARY_DIR}/boost_1_88_0.tar.bz2"
+        DESTINATION "${CMAKE_CURRENT_SOURCE_DIR}/../Dependencies"
+        PATTERNS "boost_1_88_0/boost/*"
+    )
+endif()
+
 if(NOT EXISTS "${SIV3D_LIBDIR}/libjpeg-turbo/libturbojpeg.a")
     message(STATUS "[!] libjpeg-turbo not found. It will be built automatically.")
     set(_libjpeg_turbo_c_flags
